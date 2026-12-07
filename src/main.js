@@ -57,23 +57,32 @@ function postRows(posts) {
 }
 
 /**
- * Said under a post a key that may only draft posts made: it is not sent until the workspace's owner approves it.
+ * Said under a post that went through the owner's approval: while it waits, that nothing was sent and where to approve it
+ * (the sign-in may only draft posts); once decided, the ids of the posts it made, or the owner's reason for rejecting it.
  */
-function waitingNote(post) {
-    return post.status === 'pending_approval' ? `\n\nNothing was sent. This key may only draft posts, so the post waits for the workspace owner to approve it${post.approval_url ? `: ${post.approval_url}` : '.'}` : '';
+function approvalNote(post) {
+    if (post.status === 'pending_approval') {
+        return `\n\nNothing was sent. This sign-in may only draft posts, so the post waits for the workspace owner to approve it${post.approval_url ? `: ${post.approval_url}` : '.'}`;
+    }
+
+    if (post.status === 'approved') {
+        return `\n\nApproved by the workspace owner.${post.posts?.length ? ` Posts made: ${post.posts.join(', ')}.` : ''}`;
+    }
+
+    return post.status === 'rejected' ? `\n\nRejected by the workspace owner. Nothing was sent.${post.reason ? ` Reason: ${post.reason}` : ' No reason was given.'}` : '';
 }
 
 function postDetail(post) {
     const accounts = post.accounts.length === 0 ? '' : `\n\n${table([['ACCOUNT', 'NETWORK', 'STATUS', ''], ...post.accounts.map((account) => [account.id, account.network, account.status, account.error ?? account.url ?? ''])])}`;
 
-    return `${postRows([post])}${accounts}${waitingNote(post)}`;
+    return `${postRows([post])}${accounts}${approvalNote(post)}`;
 }
 
 /**
  * What `post` prints: the posts it made, and for one that waits for approval, that nothing was sent and where to approve it.
  */
 function postCreated(posts) {
-    return `${postRows(posts)}${waitingNote(posts.find((post) => post.status === 'pending_approval') ?? {})}`;
+    return `${postRows(posts)}${approvalNote(posts.find((post) => post.status === 'pending_approval') ?? {})}`;
 }
 
 function who({ data }) {

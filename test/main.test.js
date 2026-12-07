@@ -42,7 +42,7 @@ test('exits with 2 for a post command typed wrong, before asking the server', as
     expect(said).toEqual(['Say the new time with --at, like --at 2026-12-01T09:00:00Z.']);
 });
 
-test('says nothing was sent, and where the owner approves it, for a post a draft-only key made', () => {
+test('says nothing was sent, and where the owner approves it, for a post a draft-only sign-in made', () => {
     const waiting = {
         id: '6f1c0d3e-2b7a-4f0e-8c7d-1a2b3c4d5e6f',
         text: 'Hello',
@@ -52,10 +52,19 @@ test('says nothing was sent, and where the owner approves it, for a post a draft
         accounts: [{ id: 7, network: 'mastodon', status: 'pending_approval', error: null, url: null, published_at: null }],
         approval_url: 'https://app.skedlark.test/approvals?workspace=ws_1',
     };
-    const note = '\n\nNothing was sent. This key may only draft posts, so the post waits for the workspace owner to approve it: https://app.skedlark.test/approvals?workspace=ws_1';
+    const note = '\n\nNothing was sent. This sign-in may only draft posts, so the post waits for the workspace owner to approve it: https://app.skedlark.test/approvals?workspace=ws_1';
 
     expect(postCreated([waiting])).toEndWith(note);
     expect(postDetail(waiting)).toEndWith(note);
     expect(postCreated([{ ...waiting, approval_url: undefined }])).toEndWith('to approve it.');
     expect(postCreated([{ ...waiting, status: 'scheduled' }])).not.toContain('Nothing was sent');
+});
+
+test('says which posts an approved post made, and why a rejected one was rejected, when it is shown', () => {
+    const decided = { id: '6f1c0d3e-2b7a-4f0e-8c7d-1a2b3c4d5e6f', text: 'Hello', scheduled_at: null, networks: ['mastodon'], accounts: [] };
+
+    expect(postDetail({ ...decided, status: 'approved', posts: ['uuid-1', 'uuid-2'] })).toEndWith('\n\nApproved by the workspace owner. Posts made: uuid-1, uuid-2.');
+    expect(postDetail({ ...decided, status: 'approved', posts: [] })).toEndWith('\n\nApproved by the workspace owner.');
+    expect(postDetail({ ...decided, status: 'rejected', reason: 'Wrong tone.' })).toEndWith('\n\nRejected by the workspace owner. Nothing was sent. Reason: Wrong tone.');
+    expect(postDetail({ ...decided, status: 'rejected', reason: null })).toEndWith('Nothing was sent. No reason was given.');
 });
