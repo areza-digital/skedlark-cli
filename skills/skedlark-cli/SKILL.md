@@ -4,7 +4,7 @@ description: Schedule and send social media posts with Skedlark, check what is q
 compatibility: Needs the skedlark command (npm i -g skedlark, Node 20 or newer) signed in, or the Skedlark MCP server at https://app.skedlark.com/mcp.
 metadata:
   author: Areza Digital
-  version: "0.2.0"
+  version: "0.2.1"
   homepage: https://skedlark.com
 ---
 
