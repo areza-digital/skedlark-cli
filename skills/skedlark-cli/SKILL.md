@@ -1,5 +1,5 @@
 ---
-name: skedlark
+name: skedlark-cli
 description: Schedule and send social media posts with Skedlark, check what is queued or already sent, and move or delete a post. Use when the person wants to post to their social accounts, schedule a post for later, reschedule or cancel one, or see their Skedlark posts and connected accounts.
 compatibility: Needs the skedlark command (npm i -g skedlark, Node 20 or newer) signed in, or the Skedlark MCP server at https://app.skedlark.com/mcp.
 metadata:

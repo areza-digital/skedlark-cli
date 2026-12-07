@@ -142,10 +142,10 @@ Then run `/mcp` in Claude Code, choose skedlark, and sign in.
 
 The same files are in [`mcp/`](mcp/). The server has nine tools: `list_accounts`, `list_posts`, `get_post`, `get_stats`, `create_post`, `reschedule_post`, `delete_post`, `list_media` and `upload_media`.
 
-**A skill for your agent.** [`skills/skedlark/SKILL.md`](skills/skedlark/SKILL.md) teaches an agent to check your accounts, agree the text, accounts and time with you, and only then send. It works with this command or with the MCP tools. For Claude Code, copy the folder:
+**A skill for your agent.** [`skills/skedlark-cli/SKILL.md`](skills/skedlark-cli/SKILL.md) teaches an agent to check your accounts, agree the text, accounts and time with you, and only then send. It works with this command or with the MCP tools. For Claude Code, copy the folder:
 
 ```bash
-cp -r skills/skedlark ~/.claude/skills/
+cp -r skills/skedlark-cli ~/.claude/skills/
 ```
 
 ## What this command cannot do
