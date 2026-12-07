@@ -56,10 +56,33 @@ function postRows(posts) {
     return table([['ID', 'WHEN', 'STATUS', 'NETWORKS', 'TEXT'], ...posts.map((post) => [post.id, post.scheduled_at ?? '', post.status, post.networks.join(',') || '-', oneLine(post.text)])]);
 }
 
+/**
+ * Said under a post that went through the owner's approval: while it waits, that nothing was sent and where to approve it
+ * (the sign-in may only draft posts); once decided, the ids of the posts it made, or the owner's reason for rejecting it.
+ */
+function approvalNote(post) {
+    if (post.status === 'pending_approval') {
+        return `\n\nNothing was sent. This sign-in may only draft posts, so the post waits for the workspace owner to approve it${post.approval_url ? `: ${post.approval_url}` : '.'}`;
+    }
+
+    if (post.status === 'approved') {
+        return `\n\nApproved by the workspace owner.${post.posts?.length ? ` Posts made: ${post.posts.join(', ')}.` : ''}`;
+    }
+
+    return post.status === 'rejected' ? `\n\nRejected by the workspace owner. Nothing was sent.${post.reason ? ` Reason: ${post.reason}` : ' No reason was given.'}` : '';
+}
+
 function postDetail(post) {
     const accounts = post.accounts.length === 0 ? '' : `\n\n${table([['ACCOUNT', 'NETWORK', 'STATUS', ''], ...post.accounts.map((account) => [account.id, account.network, account.status, account.error ?? account.url ?? ''])])}`;
 
-    return `${postRows([post])}${accounts}`;
+    return `${postRows([post])}${accounts}${approvalNote(post)}`;
+}
+
+/**
+ * What `post` prints: the posts it made, and for one that waits for approval, that nothing was sent and where to approve it.
+ */
+function postCreated(posts) {
+    return `${postRows(posts)}${approvalNote(posts.find((post) => post.status === 'pending_approval') ?? {})}`;
 }
 
 function who({ data }) {
@@ -191,8 +214,8 @@ const commands = {
     post: async (input, out) => {
         const body = await call(input, await createPostRequest(input));
 
-        out(input.json ? JSON.stringify(body, null, 2) : postRows(body.data));
+        out(input.json ? JSON.stringify(body, null, 2) : postCreated(body.data));
     },
 };
 
-export { postDetail, reason, run };
+export { postCreated, postDetail, reason, run };
