@@ -40,7 +40,7 @@ Run `skedlark auth status`. If it says nobody is signed in, ask the person to ru
 7. If one account refuses, the command prints what it made before it failed. Tell the person which accounts got the post and which did not. If they want the failed one tried again, run the same command with the same key: the posts already made are not made twice. Never use a different key.
 8. Run `skedlark posts <id>` (the id from step 6) to show how each account got on: its status, the network's own error if it failed, and the link once it is published.
 
-Post statuses are `scheduled`, `publishing`, `published`, `failed`, and `sent_to_inbox` (waiting in a TikTok account's drafts, not public yet).
+Post statuses are `scheduled`, `publishing`, `published`, `failed`, `sent_to_inbox` (waiting in a TikTok account's drafts, not public yet), and `pending_approval` (made with a key that may only draft posts: nothing was sent, and the workspace owner approves it at the `approval_url` the command prints).
 
 ## Add a photo or video
 

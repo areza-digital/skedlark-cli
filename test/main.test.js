@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { ApiError } from '../src/api.js';
-import { postDetail, reason, run } from '../src/main.js';
+import { postCreated, postDetail, reason, run } from '../src/main.js';
 
 const host = { host: 'https://app.skedlark.test' };
 
@@ -40,4 +40,22 @@ test('exits with 2 for a post command typed wrong, before asking the server', as
 
     expect(await run(['posts', 'move', '6f1c0d3e-2b7a-4f0e-8c7d-1a2b3c4d5e6f'], { env: {}, err: (line) => said.push(line) })).toBe(2);
     expect(said).toEqual(['Say the new time with --at, like --at 2026-12-01T09:00:00Z.']);
+});
+
+test('says nothing was sent, and where the owner approves it, for a post a draft-only key made', () => {
+    const waiting = {
+        id: '6f1c0d3e-2b7a-4f0e-8c7d-1a2b3c4d5e6f',
+        text: 'Hello',
+        status: 'pending_approval',
+        scheduled_at: null,
+        networks: ['mastodon'],
+        accounts: [{ id: 7, network: 'mastodon', status: 'pending_approval', error: null, url: null, published_at: null }],
+        approval_url: 'https://app.skedlark.test/approvals?workspace=ws_1',
+    };
+    const note = '\n\nNothing was sent. This key may only draft posts, so the post waits for the workspace owner to approve it: https://app.skedlark.test/approvals?workspace=ws_1';
+
+    expect(postCreated([waiting])).toEndWith(note);
+    expect(postDetail(waiting)).toEndWith(note);
+    expect(postCreated([{ ...waiting, approval_url: undefined }])).toEndWith('to approve it.');
+    expect(postCreated([{ ...waiting, status: 'scheduled' }])).not.toContain('Nothing was sent');
 });

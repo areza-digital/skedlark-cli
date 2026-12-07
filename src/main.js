@@ -56,10 +56,24 @@ function postRows(posts) {
     return table([['ID', 'WHEN', 'STATUS', 'NETWORKS', 'TEXT'], ...posts.map((post) => [post.id, post.scheduled_at ?? '', post.status, post.networks.join(',') || '-', oneLine(post.text)])]);
 }
 
+/**
+ * Said under a post a key that may only draft posts made: it is not sent until the workspace's owner approves it.
+ */
+function waitingNote(post) {
+    return post.status === 'pending_approval' ? `\n\nNothing was sent. This key may only draft posts, so the post waits for the workspace owner to approve it${post.approval_url ? `: ${post.approval_url}` : '.'}` : '';
+}
+
 function postDetail(post) {
     const accounts = post.accounts.length === 0 ? '' : `\n\n${table([['ACCOUNT', 'NETWORK', 'STATUS', ''], ...post.accounts.map((account) => [account.id, account.network, account.status, account.error ?? account.url ?? ''])])}`;
 
-    return `${postRows([post])}${accounts}`;
+    return `${postRows([post])}${accounts}${waitingNote(post)}`;
+}
+
+/**
+ * What `post` prints: the posts it made, and for one that waits for approval, that nothing was sent and where to approve it.
+ */
+function postCreated(posts) {
+    return `${postRows(posts)}${waitingNote(posts.find((post) => post.status === 'pending_approval') ?? {})}`;
 }
 
 function who({ data }) {
@@ -191,8 +205,8 @@ const commands = {
     post: async (input, out) => {
         const body = await call(input, await createPostRequest(input));
 
-        out(input.json ? JSON.stringify(body, null, 2) : postRows(body.data));
+        out(input.json ? JSON.stringify(body, null, 2) : postCreated(body.data));
     },
 };
 
-export { postDetail, reason, run };
+export { postCreated, postDetail, reason, run };
