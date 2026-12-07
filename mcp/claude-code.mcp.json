@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "skedlark": {
+            "type": "http",
+            "url": "https://app.skedlark.com/mcp"
+        }
+    }
+}
